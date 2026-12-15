@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "ledger-anchor": false
+      "ledger-anchor": false,
+      "codex/vercel-cpu-polling-20261215": false
     }
   }
 }
