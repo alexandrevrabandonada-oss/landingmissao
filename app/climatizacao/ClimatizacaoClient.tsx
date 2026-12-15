@@ -180,24 +180,39 @@ export default function ClimatizacaoClient() {
   }, []);
 
   useEffect(() => {
+    let refreshInFlight = false;
+    let disposed = false;
+
     async function refreshVisibleSnapshot() {
-      if (document.visibilityState !== "visible") return;
+      if (
+        disposed ||
+        refreshInFlight ||
+        document.visibilityState !== "visible" ||
+        !navigator.onLine
+      ) return;
+
+      refreshInFlight = true;
       try {
         const response = await fetch(API + "?action=snapshot", { cache: "no-store" });
         if (!response.ok) return;
         const data: Snapshot = await response.json();
-        setSnapshot(data);
+        if (!disposed) setSnapshot(data);
       } catch {
         // Keep the last successful snapshot on screen.
+      } finally {
+        refreshInFlight = false;
       }
     }
 
+    // Civic totals do not need a request every 20 seconds while a tab sits open.
+    // Initial load, return to the tab, and successful submissions remain immediate.
     const interval = window.setInterval(() => {
       void refreshVisibleSnapshot();
-    }, 20_000);
+    }, 120_000);
 
     document.addEventListener("visibilitychange", refreshVisibleSnapshot);
     return () => {
+      disposed = true;
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", refreshVisibleSnapshot);
     };
